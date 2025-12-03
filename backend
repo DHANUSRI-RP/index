@@ -1,0 +1,26 @@
+from flask import Flask, request, jsonify
+import numpy as np
+import joblib  # Or any other library for loading your trained model
+
+app = Flask(__name__)
+
+# Load your trained machine learning model
+model = joblib.load('path_to_your_model.pkl')
+
+@app.route('/predict', methods=['POST'])
+def predict():
+    data = request.get_json()
+    soil_quality = data['soil_quality']
+    weather_patterns = data['weather_patterns']
+    crop_variety = data['crop_variety']
+    
+    # Preprocess the input data to match the model's expected format
+    input_data = np.array([[soil_quality, weather_patterns, crop_variety]])  # Modify according to your model
+
+    # Predict the yield
+    predicted_yield = model.predict(input_data)[0]
+    
+    return jsonify({'yield': predicted_yield})
+
+if __name__ == '__main__':
+    app.run(debug=True)
